@@ -2,52 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
-## 3.0.0-beta.1
+## 3.0.0-beta.3
 
-> Breaking release focused on parser/renderer architecture, configuration
-> standardization, and safer AutoLink controls.
->
-> Pre-release notice: this is a beta version intended for validation before stable `3.0.0`.
+Complete architecture rewrite with AST-based parser, config cascade, AutoLink, and LRU caching.
 
-### Added
-
-- `TypeSetConfig` for centralized widget/controller configuration.
-- `TypeSetStyle` for style-level customization.
-- `TypeSetAutoLinkConfig` with scheme allowlist, domain allowlist, and custom URL validator.
-- `TypeSetConfigProvider` for subtree-scoped configuration.
-- `TypeSetGlobalConfig` for app-level defaults.
-- Parser/renderer AST pipeline (`TypesetParser`, `TypesetRenderer`, typed nodes).
-
-### Changed
-
-- `TypeSet` now reads behavior from `config`, then scoped provider config, then global defaults.
-- `TypeSetEditingController` now accepts `config` instead of individual style parameters.
-- Underline delimiter is standardized as `__text__`.
-- Public exports were reorganized to include the new config model API.
-
-### Removed
-
-- Legacy parser/controller internals from public architecture.
-- Legacy per-widget and per-controller style parameters replaced by config objects.
-- Legacy explicit link marker syntax parsing in widget/controller APIs.
-
-### Breaking changes
-
-- `TypeSet` constructor parameters removed:
-  - `linkRecognizerBuilder`
-  - `linkStyle`
-  - `monospaceStyle`
-  - `boldStyle`
-- `TypeSetEditingController` constructor parameters removed:
-  - `linkStyle`
-  - `linkRecognizerBuilder`
-  - `monospaceStyle`
-  - `boldStyle`
-  - `markerColor`
-- `StyleTypeEnum.link` was removed from context menu options.
-- Underline syntax changed from `#text#` to `__text__`.
-
-See [MIGRATION.md](MIGRATION.md) for step-by-step updates.
+**Upgrading from v2.x?** Follow the [Migration Guide](MIGRATION.md).
 
 ## 2.3.0
 
