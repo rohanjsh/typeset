@@ -277,6 +277,23 @@ void main() {
       expect(nodes.whereType<TypesetLinkNode>(), isEmpty);
       expect(_plainText(nodes), 'Use https://example.com');
     });
+
+    test('Rejected autolink keeps trailing punctuation exactly once', () {
+      final domains = TypeSetAutoLinkConfig(
+        allowedDomains: RegExp(r'^flutter\.dev$'),
+      );
+      final rejectedByDomain =
+          parser.parse('Docs: www.flutter.dev.', autoLinkConfig: domains);
+      expect(rejectedByDomain.whereType<TypesetLinkNode>(), isEmpty);
+      expect(_plainText(rejectedByDomain), 'Docs: www.flutter.dev.');
+
+      final rejectedByScheme = parser.parse(
+        '(see http://a.xyz).',
+        autoLinkConfig: TypeSetAutoLinkConfig.httpsOnly,
+      );
+      expect(rejectedByScheme.whereType<TypesetLinkNode>(), isEmpty);
+      expect(_plainText(rejectedByScheme), '(see http://a.xyz).');
+    });
   });
 }
 

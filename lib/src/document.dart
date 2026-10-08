@@ -6,6 +6,7 @@ import 'package:typeset/src/config/autolink_config.dart';
 import 'package:typeset/src/config/style.dart';
 import 'package:typeset/src/parser/parser.dart';
 import 'package:typeset/src/renderer/renderer.dart';
+import 'package:typeset/src/renderer/span_utils.dart';
 
 /// A compiled TypeSet document for repeated rendering.
 ///
@@ -59,11 +60,22 @@ final class TypeSetDocument {
             linkRecognizerBuilder: linkRecognizerBuilder,
           );
 
-    return TypesetRenderer(
+    final spans = TypesetRenderer(
       style: style,
       autoLinkConfig: renderAutoLinkConfig,
       showDelimiters: showDelimiters,
       onLinkRecognizerCreated: onLinkRecognizerCreated,
     ).render(_nodes);
+
+    // Editing mode must paint exactly inputText, so caret and selection
+    // offsets line up. The AST drops escape backslashes; put them back.
+    if (!showDelimiters) return spans;
+    return restoreEscapeSpans(
+      spans,
+      _escapeOffsets,
+      markerColor: style?.markerColor,
+    );
   }
+
+  late final List<int> _escapeOffsets = typesetEscapeOffsets(inputText);
 }

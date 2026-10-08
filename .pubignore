@@ -26,13 +26,18 @@ pubspec.lock
 
 .idea/
 .vscode/
-_.iml
-_.ipr
-\*.iws
+*.iml
+*.ipr
+*.iws
 
 # Misc local artifacts
 
 .DS_Store
-_.log
-_.pyc
-\*.swp
+*.log
+*.pyc
+*.swp
+
+# The talk and its tooling (deck, demos, benchmarks, recordings) are not part
+# of the package, and neither is generated launch-video output.
+talk/
+brag-output/

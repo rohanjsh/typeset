@@ -32,7 +32,10 @@ final class TypeSetEditingController extends TextEditingController {
   /// Set to `null` to disable entirely.
   final int? maxLiveFormattingLength;
 
-  final TypeSetRuntimeSession _runtime = TypeSetRuntimeSession();
+  // Typing makes a new text on every keystroke: keep only the last document
+  // here instead of filling the shared cache with half-typed messages.
+  final TypeSetRuntimeSession _runtime =
+      TypeSetRuntimeSession(useSharedCache: false);
 
   @override
   TextSpan buildTextSpan({

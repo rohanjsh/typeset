@@ -49,7 +49,7 @@ The parser produces a tree of sealed `TypesetNode` subclasses:
 | `TypesetTextNode`  | Plain text, no formatting                                         | Raw text segments                                 |
 | `TypesetCodeNode`  | Inline code — content is literal, never parsed further            | `` `code` ``                                      |
 | `TypesetStyleNode` | A styled span wrapping child nodes                                | `*bold*`, `_italic_`, `__underline__`, `~strike~` |
-| `TypesetLinkNode`  | A detected link with a URL and a label (may contain nested nodes) | AutoLink pass                                     |
+| `TypesetLinkNode`  | A detected link with a URL and a label (may contain nested nodes) | AutoLink (recognised during parsing)              |
 
 `TypesetStyle` enum values: `bold`, `italic`, `underline`, `strikethrough`.
 
@@ -78,7 +78,8 @@ Single left-to-right pass with a **frame stack**:
 2. A matching closing delimiter pops the frame and wraps its children into a `TypesetStyleNode`.
 3. Backticks are handled separately — they scan forward for a matching backtick and produce a `TypesetCodeNode` with literal content (no nested parsing).
 4. `\` consumes the next character as literal text **only** if the next character is a reserved delimiter. Otherwise, the backslash is kept as-is (preserving file paths, etc.).
-5. Adjacent text fragments are **coalesced** into a single `TypesetTextNode` via `appendTextNode()` to reduce node count.
+5. URLs (`http://`, `https://`, `www.`, any letter case) are recognised in the same pass — see *AutoLink* below.
+6. Text is collected per open style and becomes a single `TypesetTextNode` only when a non-text node follows or the style ends, so every character is copied a constant number of times (linear time even for runs of markers or escapes).
 
 ### Delimiter disambiguation
 
@@ -98,20 +99,21 @@ This keeps rendering stable for user-generated content.
 
 ---
 
-## Stage 2: AutoLink Post-Processing
+## AutoLink (inside the parser)
 
-**Implementation:** `typesetAutoLink()` (`lib/src/parser/autolink_pass.dart`)
+**Implementation:** `_Scanner._tryLink()` (`lib/src/parser/parser.dart`). Since 3.0.0-beta.4 links are read in the same pass as formatting; earlier betas ran a separate pass over the parsed text.
 
 ### Goal
 
-Convert URL-like text in `TypesetTextNode` nodes to `TypesetLinkNode` nodes.
+Turn URL-like text into `TypesetLinkNode` nodes while scanning.
 
 ### Detection rules
 
-- Matches `http://`, `https://`, and `www.` patterns via regex.
+- Starts at `http://`, `https://` or `www.` (ASCII case-insensitive; the scheme is lower-cased in the URL).
+- Runs to whitespace, full-width/CJK punctuation, a backtick that opens a code span, or an escape. Formatting markers inside a URL are part of it (`https://x.com/a_b_c` is one link).
 - Normalizes `www.` prefixes to `https://www.…`.
-- Trims trailing punctuation (`.`, `,`, `!`, `?`, `:`, `"`, `>`, `;`) from URL matches.
-- Handles balanced bracket/parenthesis pairs — only strips excess closing delimiters.
+- Trims trailing punctuation (`.`, `,`, `!`, `?`, `:`, `"`, `'`, `…`, `>`, `;`), and a trailing `*` `_` `~` `__` that closes a style that is open (`*see www.flutter.dev*`).
+- Handles balanced bracket/parenthesis pairs — only strips excess closing delimiters (counted once, so linear).
 - Validates boundary: a URL must not be preceded by alphanumeric, `@`, `_`, `-`, `.`, or `/` characters (prevents matching mid-word).
 
 ### Validation
@@ -126,16 +128,17 @@ If any check fails, the original text is preserved (no link node is created).
 
 ### Safety behavior
 
-- URLs inside `TypesetCodeNode` and existing `TypesetLinkNode` are **not** re-processed.
-- `TypesetStyleNode` children are recursively processed — URLs inside styled text are still detected.
+- Code spans are never scanned for URLs.
+- URLs inside styled text are detected (`*see www.flutter.dev*` → bold containing a link).
+- A URL rejected by the config is scanned as ordinary text, so formatting inside it applies.
 
 ---
 
-## Stage 3: Document Compilation
+## Stage 2: Document Compilation
 
 **Implementation:** `TypeSetDocument` (`lib/src/document.dart`)
 
-`TypeSetDocument.compile(input)` runs Stages 1–2 and stores the resulting AST in an immutable, reusable object:
+`TypeSetDocument.compile(input)` runs the parser and stores the resulting AST in an immutable, reusable object:
 
 ```dart
 final doc = TypeSetDocument.compile(
@@ -170,7 +173,7 @@ A global LRU cache avoids re-parsing identical inputs:
 
 ---
 
-## Stage 4: Rendering
+## Stage 3: Rendering
 
 **Implementation:** `TypesetRenderer` (`lib/src/renderer/renderer.dart`)
 
@@ -255,8 +258,7 @@ For input length _n_:
 
 | Stage         | Complexity     | Notes                                                |
 | ------------- | -------------- | ---------------------------------------------------- |
-| Parse         | O(n)           | Single-pass, frame stack, zero backtracking          |
-| AutoLink      | O(n)           | Regex scan + node rebuild                            |
+| Parse         | O(n)           | Single pass: formatting + AutoLink, frame stack      |
 | Render        | O(m)           | _m_ = AST node count                                 |
 | Cache lookup  | O(1)           | Hash-based key, LRU promotion via remove + re-insert |
 | Span coalesce | O(1) amortized | Constant-time check against previous span            |
@@ -283,8 +285,7 @@ lib/
     │   ├── ast_utils.dart              # appendTextNode() coalescing helper
     │   └── plain_text.dart             # typesetPlainText() extractor
     ├── parser/
-    │   ├── parser.dart                 # TypesetParser (Stage 1)
-    │   └── autolink_pass.dart          # typesetAutoLink() (Stage 2)
+    │   └── parser.dart                 # TypesetParser: formatting + AutoLink, one pass
     ├── config/
     │   ├── config.dart                 # TypeSetConfig
     │   ├── style.dart                  # TypeSetStyle
@@ -292,9 +293,9 @@ lib/
     │   ├── config_provider.dart        # TypeSetConfigProvider (InheritedWidget)
     │   └── global_config.dart          # TypeSetGlobalConfig singleton
     ├── renderer/
-    │   ├── renderer.dart               # TypesetRenderer (Stage 4)
+    │   ├── renderer.dart               # TypesetRenderer (Stage 3)
     │   └── span_utils.dart             # Span coalescing & leaf collection
-    ├── document.dart                   # TypeSetDocument (Stage 3)
+    ├── document.dart                   # TypeSetDocument (Stage 2)
     ├── document_cache.dart             # TypeSetDocumentCache (LRU)
     ├── runtime.dart                    # TypeSetRuntimeSession + resolveTypeSetConfig()
     ├── reserved.dart                   # TypesetReserved delimiter constants

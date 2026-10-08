@@ -63,7 +63,6 @@ class _TypeSetExampleState extends State<TypeSetExample> {
           fontStyle: FontStyle.italic,
           color: Color(0xFF6A1B9A),
         ),
-        underlineStyle: TextStyle(decorationThickness: 3),
         monospaceStyle: TextStyle(
           fontFamily: 'Courier',
           backgroundColor: Color(0xFFEFF3FF),
@@ -76,8 +75,8 @@ class _TypeSetExampleState extends State<TypeSetExample> {
         markerColor: Color(0xFF8D8D8D),
       ),
       autoLinkConfig: TypeSetAutoLinkConfig(
-        allowedSchemes: const {'https'},
-        allowedDomains: RegExp(r'^flutter\.dev$'),
+        // allowedSchemes: const {'https'},
+        // allowedDomains: RegExp(r'^flutter\.dev$'),
         linkRecognizerBuilder: (linkText, url) => TapGestureRecognizer()
           ..onTap = () => debugPrint('$linkText -> $url'),
       ),

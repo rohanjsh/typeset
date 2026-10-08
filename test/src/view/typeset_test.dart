@@ -180,6 +180,39 @@ void main() {
     semanticsHandle.dispose();
   });
 
+  testWidgets('Tapping an autolink fires its recognizer', (tester) async {
+    final tapped = <String>[];
+    final config = TypeSetConfig(
+      autoLinkConfig: TypeSetAutoLinkConfig(
+        linkRecognizerBuilder: (linkText, url) =>
+            TapGestureRecognizer()..onTap = () => tapped.add(url),
+      ),
+    );
+
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TypeSet('https://example.com/plain', config: config),
+              TypeSet('*https://example.com/bold*', config: config),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    for (final text in find.byType(RichText).evaluate()) {
+      final box = text.renderObject! as RenderBox;
+      await tester.tapAt(box.localToGlobal(Offset(40, box.size.height / 2)));
+    }
+
+    expect(tapped, ['https://example.com/plain', 'https://example.com/bold']);
+  });
+
   testWidgets('TypeSet merges local, scoped, and global config fields', (
     tester,
   ) async {

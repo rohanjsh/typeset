@@ -197,12 +197,11 @@ void main() {
       // AutoLink without delimiters: 'Visit ' + link + ' now'
       expect(children.length, 3);
       expect((children[0] as TextSpan).text, 'Visit ');
-      // Link is rendered as a TextSpan with recognizer (no brackets)
+      // Link text is a leaf carrying the link style (no brackets), so its
+      // recognizer sits on the span Flutter hit-tests.
       final linkSpan = children[1] as TextSpan;
-      expect(linkSpan.text, isNull); // Link span has children, not direct text
-      expect(linkSpan.children, isNotNull);
-      expect(linkSpan.children!.length, 1);
-      expect((linkSpan.children![0] as TextSpan).text, 'https://example.com');
+      expect(linkSpan.text, 'https://example.com');
+      expect(linkSpan.children, isNull);
       // Link color comes from theme's colorScheme.primary
       expect(linkSpan.style?.color, isNotNull);
       expect(

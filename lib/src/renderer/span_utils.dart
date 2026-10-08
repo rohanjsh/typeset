@@ -58,6 +58,89 @@ List<TypesetRenderedLeaf> collectRenderedTextLeaves(
   return out;
 }
 
+/// Re-inserts escape backslashes into rendered [spans].
+///
+/// [escapeOffsets] are source offsets (ascending) of backslashes that were
+/// consumed by the parser, so the rendered text is one character shorter per
+/// escape. Each backslash is inserted before the character it escaped, in
+/// that character's style with [markerColor] applied, so the painted text
+/// matches the source text character for character.
+List<InlineSpan> restoreEscapeSpans(
+  List<InlineSpan> spans,
+  List<int> escapeOffsets, {
+  Color? markerColor,
+}) {
+  if (escapeOffsets.isEmpty) return spans;
+
+  final out = <InlineSpan>[];
+  var escapeIndex = 0;
+  var offset = 0;
+
+  // The k-th consumed backslash sits before rendered offset (source - k).
+  int nextInsertAt() => escapeIndex < escapeOffsets.length
+      ? escapeOffsets[escapeIndex] - escapeIndex
+      : -1;
+
+  for (final leaf in collectRenderedTextLeaves(spans)) {
+    final leafEnd = offset + leaf.text.length;
+    var cursor = 0;
+
+    // Backslashes in the leaf's own style: rebuild the leaf's text once.
+    // (Appending piece by piece would re-copy the merged text per escape.)
+    if (markerColor == null) {
+      final buffer = StringBuffer();
+      for (var at = nextInsertAt();
+          at >= offset && at < leafEnd;
+          at = nextInsertAt()) {
+        buffer
+          ..write(leaf.text.substring(cursor, at - offset))
+          ..write(r'\');
+        cursor = at - offset;
+        escapeIndex += 1;
+      }
+      buffer.write(leaf.text.substring(cursor));
+      appendTextSpanLeaf(
+        out,
+        text: buffer.toString(),
+        style: leaf.style,
+        recognizer: leaf.recognizer,
+      );
+      offset = leafEnd;
+      continue;
+    }
+
+    for (var at = nextInsertAt();
+        at >= offset && at < leafEnd;
+        at = nextInsertAt()) {
+      final split = at - offset;
+      appendTextSpanLeaf(
+        out,
+        text: leaf.text.substring(cursor, split),
+        style: leaf.style,
+        recognizer: leaf.recognizer,
+      );
+      appendTextSpanLeaf(
+        out,
+        text: r'\',
+        style: leaf.style.merge(TextStyle(color: markerColor)),
+        recognizer: leaf.recognizer,
+      );
+      cursor = split;
+      escapeIndex += 1;
+    }
+
+    appendTextSpanLeaf(
+      out,
+      text: leaf.text.substring(cursor),
+      style: leaf.style,
+      recognizer: leaf.recognizer,
+    );
+    offset = leafEnd;
+  }
+
+  return out;
+}
+
 /// Merges [decoration] into the existing decoration on [style].
 TextStyle addTextDecoration(TextStyle style, TextDecoration decoration) {
   final existing = style.decoration;

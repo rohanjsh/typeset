@@ -26,6 +26,18 @@ TypeSetConfig resolveTypeSetConfig(
 
 /// Manages document caching and gesture recognizer lifecycle.
 final class TypeSetRuntimeSession {
+  /// Creates a session.
+  ///
+  /// With [useSharedCache] false the session keeps only its own last
+  /// document and never reads or writes the shared document cache.
+  /// A text field uses that: every keystroke is a new text that nothing else
+  /// will show again, and storing them would push chat messages out of the
+  /// shared cache.
+  TypeSetRuntimeSession({this.useSharedCache = true});
+
+  /// Whether documents are looked up in, and added to, the shared cache.
+  final bool useSharedCache;
+
   List<GestureRecognizer> _recognizers = <GestureRecognizer>[];
   TypeSetDocument? _cachedDocument;
   String? _cachedInputText;
@@ -79,7 +91,8 @@ final class TypeSetRuntimeSession {
       return _cachedDocument!;
     }
 
-    final globalCache = TypeSetGlobalConfig.documentCache;
+    final globalCache =
+        useSharedCache ? TypeSetGlobalConfig.documentCache : null;
     final nextDocument = globalCache != null
         ? globalCache.getOrCompile(inputText, autoLinkConfig: compileConfig)
         : TypeSetDocument.compile(inputText, autoLinkConfig: compileConfig);

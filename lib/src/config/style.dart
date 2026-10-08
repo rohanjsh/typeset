@@ -39,9 +39,17 @@ final class TypeSetStyle {
   final TextStyle? italicStyle;
 
   /// Style applied to `__underline__` text.
+  ///
+  /// Flutter draws all of a text run's decorations with one
+  /// `decorationThickness`, `decorationColor` and `decorationStyle`. Where
+  /// underline, strikethrough and links nest (`__~text~__`), those values
+  /// apply to every line on that text, so a thick underline also makes the
+  /// strikethrough thick.
   final TextStyle? underlineStyle;
 
   /// Style applied to `~strikethrough~` text.
+  ///
+  /// See [underlineStyle] for how decoration settings combine when nested.
   final TextStyle? strikethroughStyle;
 
   /// Style applied to AutoLinked URLs.

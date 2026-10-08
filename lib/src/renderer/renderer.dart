@@ -34,13 +34,25 @@ final class TypesetRenderer {
     return _renderNodes(nodes, const TextStyle());
   }
 
-  List<InlineSpan> _renderNodes(List<TypesetNode> nodes, TextStyle style) {
+  // [recognizer] is set on every text leaf inside a link. Flutter reads
+  // recognizers from the span that holds the text (hit testing and
+  // semantics), not from a parent span.
+  List<InlineSpan> _renderNodes(
+    List<TypesetNode> nodes,
+    TextStyle style, [
+    GestureRecognizer? recognizer,
+  ]) {
     final out = <InlineSpan>[];
 
     for (final node in nodes) {
       switch (node) {
         case TypesetTextNode():
-          appendTextSpanLeaf(out, text: node.text, style: style);
+          appendTextSpanLeaf(
+            out,
+            text: node.text,
+            style: style,
+            recognizer: recognizer,
+          );
 
         case TypesetCodeNode():
           final codeStyle = _applyCodeStyle(style);
@@ -49,14 +61,21 @@ final class TypesetRenderer {
               out,
               text: TypesetReserved.monospaceChar,
               style: _markerStyle(style),
+              recognizer: recognizer,
             );
           }
-          appendTextSpanLeaf(out, text: node.code, style: codeStyle);
+          appendTextSpanLeaf(
+            out,
+            text: node.code,
+            style: codeStyle,
+            recognizer: recognizer,
+          );
           if (showDelimiters) {
             appendTextSpanLeaf(
               out,
               text: TypesetReserved.monospaceChar,
               style: _markerStyle(style),
+              recognizer: recognizer,
             );
           }
 
@@ -69,35 +88,31 @@ final class TypesetRenderer {
               out,
               text: delimiter,
               style: _markerStyle(style),
+              recognizer: recognizer,
             );
           }
 
-          out.addAll(_renderNodes(node.children, nextStyle));
+          out.addAll(_renderNodes(node.children, nextStyle, recognizer));
 
           if (showDelimiters) {
             appendTextSpanLeaf(
               out,
               text: delimiter,
               style: _markerStyle(style),
+              recognizer: recognizer,
             );
           }
 
         case TypesetLinkNode():
           final labelText = typesetPlainText(node.label);
-          final recognizer =
+          final linkRecognizer =
               autoLinkConfig?.linkRecognizerBuilder?.call(labelText, node.url);
-          if (recognizer != null) {
-            onLinkRecognizerCreated?.call(recognizer);
+          if (linkRecognizer != null) {
+            onLinkRecognizerCreated?.call(linkRecognizer);
           }
           final linkBaseStyle = _applyLinkStyle(style);
 
-          out.add(
-            TextSpan(
-              style: linkBaseStyle,
-              recognizer: recognizer,
-              children: _renderNodes(node.label, linkBaseStyle),
-            ),
-          );
+          out.addAll(_renderNodes(node.label, linkBaseStyle, linkRecognizer));
       }
     }
 

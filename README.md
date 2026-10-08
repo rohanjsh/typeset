@@ -298,15 +298,14 @@ TextField(
 <details>
 <summary><strong>Parser pipeline (under the hood)</strong></summary>
 
-TypeSet uses a deterministic **3-stage pipeline**:
+TypeSet uses a deterministic **2-stage pipeline**:
 
 ```
-Input string  →  Parser (AST)  →  AutoLink pass  →  Renderer (InlineSpans)
+Input string  →  Parser (AST: formatting + AutoLink, one pass)  →  Renderer (InlineSpans)
 ```
 
-1. **Parse** — Single left-to-right pass with a frame stack → typed AST nodes
-2. **AutoLink** — Transforms URL-like text nodes into link nodes (config-driven)
-3. **Render** — Maps AST nodes to Flutter `InlineSpan`s
+1. **Parse** — Single left-to-right pass with a frame stack → typed AST nodes. URLs are recognised in the same pass (config-driven), so markers inside a URL stay part of it.
+2. **Render** — Maps AST nodes to Flutter `InlineSpan`s
 
 **Performance:** ~O(n) for all stages. An LRU cache (`TypeSetDocumentCache`) avoids re-parsing identical inputs.
 
