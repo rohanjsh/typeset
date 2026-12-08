@@ -14,6 +14,8 @@ First stable 3.x release: a rewrite of the parser and configuration API. **Upgra
 - `StyleTypeEnum` is replaced by `TypesetFormatAction`; `TypesetReserved` is no longer exported.
 - The `url_launcher` dependency is removed: handle taps with `linkRecognizerBuilder`.
 - `*`, `_`, `__` and `~` no longer format inside a word: `snake_case_name` and `2*3*4` are shown as typed. Chinese, Japanese, Korean, Thai, Lao, Khmer and Myanmar text is exempt. This also differs from the 3.0.0 betas.
+- TypeSet no longer depends on Material, so it behaves the same with `material_ui` and the SDK's Material library. Default link, code and marker colors follow the surrounding text color, not the theme.
+- `TypeSetStyle.fromTheme(ThemeData)` from the betas is replaced by `TypeSetStyle.fromColors(...)`.
 - Requires Flutter 3.22 / Dart 3.4.
 
 ### Fixed since 3.0.0-beta.4

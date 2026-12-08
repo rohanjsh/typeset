@@ -83,6 +83,7 @@ final class _TypeSetState extends State<TypeSet> {
     final effectiveConfig = resolveTypeSetConfig(
       context,
       local: widget.config,
+      textColor: DefaultTextStyle.of(context).style.merge(widget.style).color,
     );
     final children = _runtime.render(
       inputText: widget.inputText,

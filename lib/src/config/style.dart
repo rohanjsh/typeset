@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Style overrides for TypeSet formatting.
 @immutable
@@ -14,21 +14,30 @@ final class TypeSetStyle {
     this.markerColor,
   });
 
-  /// Creates a theme-derived style that adapts to the active [ThemeData].
-  factory TypeSetStyle.fromTheme(ThemeData theme) {
-    final colorScheme = theme.colorScheme;
+  /// Creates link, code and marker styles from plain colors, such as the ones
+  /// in your app's theme. A color you leave out keeps the default.
+  factory TypeSetStyle.fromColors({
+    Color? link,
+    Color? code,
+    Color? codeBackground,
+    Color? marker,
+  }) {
     return TypeSetStyle(
-      linkStyle: TextStyle(
-        color: colorScheme.primary,
-        decoration: TextDecoration.underline,
-        decorationColor: colorScheme.primary,
-      ),
-      monospaceStyle: TextStyle(
-        fontFamily: 'Courier',
-        backgroundColor: colorScheme.surfaceContainerHighest,
-        color: colorScheme.onSurfaceVariant,
-      ),
-      markerColor: colorScheme.outline,
+      linkStyle: link == null
+          ? null
+          : TextStyle(
+              color: link,
+              decoration: TextDecoration.underline,
+              decorationColor: link,
+            ),
+      monospaceStyle: code == null && codeBackground == null
+          ? null
+          : TextStyle(
+              fontFamily: 'Courier',
+              color: code,
+              backgroundColor: codeBackground,
+            ),
+      markerColor: marker,
     );
   }
 

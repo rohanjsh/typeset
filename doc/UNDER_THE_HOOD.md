@@ -214,11 +214,11 @@ Manages the bridge between widgets and the compile/render pipeline:
 3. **Config resolution** — `resolveTypeSetConfig()` merges layers in order:
 
 ```
-Library defaults  →  Theme-derived style  →  Global config  →  Scoped provider  →  Local config
+Library defaults  →  Text-color defaults  →  Global config  →  Scoped provider  →  Local config
 (lowest priority)                                                                  (highest priority)
 ```
 
-Theme integration uses `TypeSetStyle.fromTheme(ThemeData)` to derive link, monospace, and marker colors from the active `ColorScheme`.
+The library imports no design library. The lowest-priority defaults for link, code background and marker colors are chosen from the surrounding text color. `TypeSetStyle.fromColors(...)` applies colors from any theme.
 
 ---
 

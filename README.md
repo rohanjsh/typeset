@@ -31,7 +31,7 @@ TypeSet brings **WhatsApp / Telegram-style** inline formatting to Flutter with t
 - 🌐 Backend-driven — style text from your server without app updates
 - 🔗 Configurable **AutoLink** with scheme & domain allowlists
 - ✏️ Real-time editing preview via `TypeSetEditingController`
-- 🎨 Theme-aware styles with `TypeSetStyle.fromTheme()`
+- 🎨 Readable in light and dark, with or without a design library
 - ⚡ AST-based parser with LRU document caching
 - 🧪 90%+ test coverage
   
@@ -155,11 +155,29 @@ final config = TypeSetConfig(
 TypeSet('Read *docs* at https://flutter.dev', config: config);
 ```
 
-### Theme-Aware Styles
+### Colors and themes
+
+TypeSet doesn't depend on a design library. By default it picks link, code and marker colors from the surrounding text color, so they stay readable in light and dark.
+
+To use your app's theme colors, set them once above your screens. This works with `material_ui`, the SDK's Material library, Cupertino or your own design system:
 
 ```dart
-// Automatically adapts to your app's ColorScheme
-final style = TypeSetStyle.fromTheme(Theme.of(context));
+MaterialApp(
+  builder: (context, child) {
+    final colors = Theme.of(context).colorScheme;
+    return TypeSetConfigProvider(
+      config: TypeSetConfig(
+        style: TypeSetStyle.fromColors(
+          link: colors.primary,
+          code: colors.onSurfaceVariant,
+          codeBackground: colors.surfaceContainerHighest,
+          marker: colors.outline,
+        ),
+      ),
+      child: child!,
+    );
+  },
+);
 ```
 
 <details>

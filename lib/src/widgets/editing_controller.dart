@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:typeset/src/config/config.dart';
 import 'package:typeset/src/renderer/span_utils.dart';
 import 'package:typeset/src/runtime.dart';
@@ -54,7 +54,11 @@ final class TypeSetEditingController extends TextEditingController {
       return TextSpan(text: text, style: style);
     }
 
-    final effectiveConfig = resolveTypeSetConfig(context, local: config);
+    final effectiveConfig = resolveTypeSetConfig(
+      context,
+      local: config,
+      textColor: style?.color ?? DefaultTextStyle.of(context).style.color,
+    );
     final spans = _applyComposingRange(
       _runtime.render(
         inputText: text,

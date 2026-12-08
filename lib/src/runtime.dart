@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:typeset/src/config/autolink_config.dart';
 import 'package:typeset/src/config/config.dart';
 import 'package:typeset/src/config/config_provider.dart';
@@ -7,20 +7,34 @@ import 'package:typeset/src/config/global_config.dart';
 import 'package:typeset/src/config/style.dart';
 import 'package:typeset/src/document.dart';
 
-/// Resolves config through local, scoped, global, and theme layers.
+/// Resolves config through local, scoped, global, and default layers.
+///
+/// [textColor] is the color of the surrounding text. The default link, code
+/// and marker colors are chosen from it, so they follow light and dark themes
+/// without depending on a design library.
 TypeSetConfig resolveTypeSetConfig(
   BuildContext context, {
   TypeSetConfig? local,
+  Color? textColor,
 }) {
-  final theme = Theme.of(context);
-  final themeConfig = TypeSetConfig(
-    style: TypeSetStyle.fromTheme(theme),
-  );
   return TypeSetConfig.resolve(
     local: local,
     scoped: TypeSetConfigProvider.maybeOf(context),
     global: TypeSetGlobalConfig.current,
-    defaults: TypeSetConfig.defaults().merge(themeConfig),
+    defaults: TypeSetConfig.defaults().merge(
+      TypeSetConfig(style: _defaultStyle(textColor)),
+    ),
+  );
+}
+
+TypeSetStyle _defaultStyle(Color? textColor) {
+  // Light text means a dark background.
+  final onDark = textColor != null && textColor.computeLuminance() > 0.4;
+  final base = textColor ?? const Color(0xFF808080);
+  return TypeSetStyle.fromColors(
+    link: onDark ? const Color(0xFF8AB4F8) : const Color(0xFF0B57D0),
+    codeBackground: base.withAlpha(0x14),
+    marker: base.withAlpha(0x80),
   );
 }
 

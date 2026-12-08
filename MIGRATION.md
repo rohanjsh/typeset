@@ -274,6 +274,12 @@ Minimum versions are now Flutter 3.22 and Dart 3.4.
 
 ---
 
+### Theme colors are no longer picked up automatically
+
+TypeSet no longer depends on Material. Link, code and marker colors now come from the surrounding text color. 2.x and the 3.0 betas used a fixed or theme color, so check how links look. To use your theme's colors, pass them to `TypeSetStyle.fromColors`, which replaces the betas' `TypeSetStyle.fromTheme(ThemeData)`. See [Colors and themes](README.md#colors-and-themes).
+
+---
+
 ### 8. Remove Font Size Syntax _(if used)_
 
 Dynamic font sizing (`text<24>`) has been removed. If you used this feature, replace with standard Flutter `TextStyle` sizing or split into separate widgets.

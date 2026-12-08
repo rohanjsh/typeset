@@ -1,3 +1,7 @@
+// TypeSet must keep working in apps on the SDK's Material library, which
+// Flutter 3.50 deprecates.
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart';
 import 'package:typeset/typeset.dart';
