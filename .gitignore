@@ -41,3 +41,5 @@ app.*.map.json
 
 # Test related
 coverage
+# Widget Preview related
+.widget_preview/

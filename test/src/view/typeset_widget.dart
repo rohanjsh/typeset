@@ -1,3 +1,7 @@
+// TypeSet must keep working in apps on the SDK's Material library, which
+// Flutter 3.50 deprecates.
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart';
 import 'package:typeset/typeset.dart';
@@ -16,6 +20,15 @@ class TypeSetTest extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final config = TypeSetConfig(
+      autoLinkConfig: TypeSetAutoLinkConfig(
+        linkRecognizerBuilder: (linkText, url) => TapGestureRecognizer()
+          ..onTap = () {
+            debugPrint('Link tapped');
+          },
+      ),
+    );
+
     return MaterialApp(
       home: Scaffold(
         body: Center(
@@ -25,15 +38,12 @@ class TypeSetTest extends StatelessWidget {
                 TypeSet(
                   title!,
                   style: style,
-                  linkRecognizerBuilder: (linkText, url) =>
-                      TapGestureRecognizer()
-                        ..onTap = () {
-                          debugPrint('Link tapped');
-                        },
+                  config: config,
                 ),
               if (titleForExt != null)
                 titleForExt!.typeset(
                   style: style,
+                  config: config,
                 ),
             ],
           ),
