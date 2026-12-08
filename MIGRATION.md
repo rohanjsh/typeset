@@ -260,6 +260,20 @@ getTypesetContextMenus(
 
 ---
 
+### Also removed: `TypesetReserved`
+
+The delimiter constants are no longer exported. Replace any use with the literal characters, or with `TypesetFormatAction.delimiter`.
+
+Minimum versions are now Flutter 3.22 and Dart 3.4.
+
+---
+
+### Markers no longer format inside a word
+
+`*`, `_`, `__` and `~` now need a word boundary outside the pair: `un*believ*able` is shown as typed. Put the markers around the whole word. Chinese, Japanese, Korean, Thai, Lao, Khmer and Myanmar text is exempt.
+
+---
+
 ### 8. Remove Font Size Syntax _(if used)_
 
 Dynamic font sizing (`text<24>`) has been removed. If you used this feature, replace with standard Flutter `TextStyle` sizing or split into separate widgets.

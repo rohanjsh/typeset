@@ -295,4 +295,69 @@ void main() {
       ).called(1);
     });
   });
+
+  group('formatting a selection', () {
+    setUpAll(() => registerFallbackValue(SelectionChangedCause.toolbar));
+
+    String apply(String text, TypesetFormatAction action) {
+      final state = MockEditableTextState();
+      when(() => state.textEditingValue).thenReturn(
+        TextEditingValue(
+          text: text,
+          selection: TextSelection(baseOffset: 0, extentOffset: text.length),
+        ),
+      );
+      getTypesetContextMenus(editableTextState: state, actions: [action])
+          .single
+          .onPressed!();
+      final captured =
+          verify(() => state.updateEditingValue(captureAny())).captured;
+      return (captured.single as TextEditingValue).text;
+    }
+
+    test('monospace does not add backslashes', () {
+      final result = apply('snake_case', TypesetFormatAction.monospace);
+
+      expect(result, '`snake_case`');
+      expect(result.plainText, 'snake_case');
+    });
+
+    test('monospace is not offered for text with a backtick', () {
+      final state = MockEditableTextState();
+      when(() => state.textEditingValue).thenReturn(
+        const TextEditingValue(
+          text: 'a`b',
+          selection: TextSelection(baseOffset: 0, extentOffset: 3),
+        ),
+      );
+
+      final labels = getTypesetContextMenus(editableTextState: state)
+          .map((item) => item.label);
+
+      expect(labels, isNot(contains('Monospace')));
+      expect(labels, hasLength(4));
+    });
+
+    test('offers only monospace for part of a word', () {
+      final state = MockEditableTextState();
+      when(() => state.textEditingValue).thenReturn(
+        const TextEditingValue(
+          text: 'unbelievable',
+          selection: TextSelection(baseOffset: 2, extentOffset: 8),
+        ),
+      );
+
+      final labels = getTypesetContextMenus(editableTextState: state)
+          .map((item) => item.label);
+
+      expect(labels, ['Monospace']);
+    });
+
+    test('leaves a URL whole and escapes the text around it', () {
+      expect(
+        apply('a_b https://x.com/c_d', TypesetFormatAction.bold),
+        r'*a\_b https://x.com/c_d*',
+      );
+    });
+  });
 }

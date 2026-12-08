@@ -85,7 +85,7 @@ Single left-to-right pass with a **frame stack**:
 
 - `_` followed by another `_` is read as the `__` (underline) delimiter.
 - A lone `_` is read as italic.
-- Delimiters must satisfy **open** and **close** boundary rules (no adjacent whitespace).
+- Delimiters must satisfy **open** and **close** boundary rules: no whitespace on the inside, and no letter or digit on the outside, so `snake_case_name` and `2*3*4` stay as typed. Chinese, Japanese, Korean, Thai, Lao, Khmer and Myanmar characters are exempt (`lib/src/word_boundary.dart`).
 - Crossing delimiters (e.g., `*bold _italic*`) are treated as text to avoid ambiguity.
 
 ### Error tolerance
@@ -299,6 +299,7 @@ lib/
     ├── document_cache.dart             # TypeSetDocumentCache (LRU)
     ├── runtime.dart                    # TypeSetRuntimeSession + resolveTypeSetConfig()
     ├── reserved.dart                   # TypesetReserved delimiter constants
+    ├── word_boundary.dart              # Word-boundary rules for markers
     └── widgets/
         ├── typeset.dart                # TypeSet widget
         ├── editing_controller.dart     # TypeSetEditingController

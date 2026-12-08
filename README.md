@@ -7,7 +7,7 @@
 [![pub package](https://img.shields.io/pub/v/typeset.svg)](https://pub.dev/packages/typeset)
 ![pub points](https://img.shields.io/pub/points/typeset)
 [![style: very good analysis](https://img.shields.io/badge/style-very_good_analysis-B22C89.svg)](https://pub.dev/packages/very_good_analysis)
-[![build status](https://img.shields.io/github/actions/workflow/status/rohanjsh/typeset/main.yaml)](https://github.com/rohanjsh/typeset/issues)
+[![build status](https://img.shields.io/github/actions/workflow/status/rohanjsh/typeset/main.yaml)](https://github.com/rohanjsh/typeset/actions/workflows/main.yaml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/rohanjsh/typeset/blob/main/LICENSE)
 
 [Getting Started](#-getting-started) · [Usage](#-usage) · [Configuration](#%EF%B8%8F-configuration) · [Editing](#-editing) · [Migration](MIGRATION.md)
@@ -33,7 +33,7 @@ TypeSet brings **WhatsApp / Telegram-style** inline formatting to Flutter with t
 - ✏️ Real-time editing preview via `TypeSetEditingController`
 - 🎨 Theme-aware styles with `TypeSetStyle.fromTheme()`
 - ⚡ AST-based parser with LRU document caching
-- 🧪 95%+ test coverage
+- 🧪 90%+ test coverage
   
 ---
 <div align="center">
@@ -64,8 +64,8 @@ flutter pub get
 
 | Requirement | Version          |
 | ----------- | ---------------- |
-| Dart SDK    | `>=3.0.0 <4.0.0` |
-| Flutter     | `>=3.10.0`       |
+| Dart SDK    | `>=3.4.0 <4.0.0` |
+| Flutter     | `>=3.22.0`       |
 
 > **Coming from v2.x?** See the [Migration Guide](MIGRATION.md) for step-by-step upgrade instructions.
 
@@ -92,6 +92,8 @@ const TypeSet('Hello *world* from _TypeSet_.');
 | ~~Strikethrough~~    | `~text~`      | ~~text~~        |
 | `Monospace`          | `` `text` ``  | `text`          |
 | Escape               | `\*literal\*` | \*literal\*     |
+
+Bold, italic, underline and strikethrough markers don't format inside a word, so `snake_case_name` and `2*3*4` are shown as typed. Chinese, Japanese, Korean, Thai, Lao, Khmer and Myanmar text is exempt, as in `这是*重要*的`.
 
 ### AutoLink (URL Detection)
 

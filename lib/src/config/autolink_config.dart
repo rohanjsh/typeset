@@ -97,7 +97,7 @@ final class TypeSetAutoLinkConfig {
   int get hashCode => Object.hash(
         _allowedSchemes == null
             ? null
-            : Object.hashAllUnordered(_allowedSchemes!),
+            : Object.hashAllUnordered(_allowedSchemes),
         _regExpHash(allowedDomains),
         customValidator,
         linkRecognizerBuilder,

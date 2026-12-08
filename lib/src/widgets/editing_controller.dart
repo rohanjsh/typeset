@@ -29,7 +29,7 @@ final class TypeSetEditingController extends TextEditingController {
   final TypeSetConfig? config;
 
   /// Formatting is disabled once text exceeds this limit.
-  /// Set to `null` to disable entirely.
+  /// Set to `null` to remove the limit.
   final int? maxLiveFormattingLength;
 
   // Typing makes a new text on every keystroke: keep only the last document

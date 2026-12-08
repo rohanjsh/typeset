@@ -82,8 +82,21 @@ void main() {
     testWidgets('painted text equals controller text for random input',
         (tester) async {
       const alphabet = <String>[
-        'a', 'b', ' ', '*', '_', '__', '~', '`', r'\', '.', '/', ':',
-        'www.a.dev', 'https://x.io/a_b', '\n',
+        'a',
+        'b',
+        ' ',
+        '*',
+        '_',
+        '__',
+        '~',
+        '`',
+        r'\',
+        '.',
+        '/',
+        ':',
+        'www.a.dev',
+        'https://x.io/a_b',
+        '\n',
       ];
       final random = Random(21);
 

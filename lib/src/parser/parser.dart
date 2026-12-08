@@ -1,11 +1,14 @@
 import 'package:typeset/src/ast/nodes.dart';
 import 'package:typeset/src/config/autolink_config.dart';
 import 'package:typeset/src/reserved.dart';
+import 'package:typeset/src/word_boundary.dart';
 
 /// Parses markup text into an AST in a single left-to-right pass.
 /// Supports: `*bold*`, `_italic_`, `__underline__`, `~strikethrough~`,
 /// `` `code` ``, `\escape`, and AutoLink URLs (`http://`, `https://`,
 /// `www.`), which are recognised in the same pass.
+///
+/// The `*`, `_`, `__` and `~` markers don't format inside a word.
 final class TypesetParser {
   /// Creates a parser.
   const TypesetParser();
@@ -114,7 +117,7 @@ final class _Scanner {
         }
       } else if (c == _star || c == _underscore || c == _tilde) {
         final delimiter = _readDelimiter(c);
-        final canClose = _canClose();
+        final canClose = _canClose(delimiter.length);
         final canOpen = _canOpen(delimiter.length);
 
         if (frames.length > 1 && top.delimiter == delimiter && canClose) {
@@ -306,10 +309,15 @@ final class _Scanner {
 
   bool _canOpen(int delimiterLength) {
     final next = i + delimiterLength;
-    return next < input.length && !_isWhitespace(input.codeUnitAt(next));
+    return next < input.length &&
+        !_isWhitespace(input.codeUnitAt(next)) &&
+        !typesetWordBefore(input, i);
   }
 
-  bool _canClose() => i > 0 && !_isWhitespace(input.codeUnitAt(i - 1));
+  bool _canClose(int delimiterLength) =>
+      i > 0 &&
+      !_isWhitespace(input.codeUnitAt(i - 1)) &&
+      !typesetWordAfter(input, i + delimiterLength);
 }
 
 /// Source offsets of the backslashes that the parser consumes as escapes.

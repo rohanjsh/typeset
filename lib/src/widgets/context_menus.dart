@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:typeset/src/reserved.dart';
+import 'package:typeset/src/word_boundary.dart';
 
 /// Formatting actions available in the context menu.
 enum TypesetFormatAction {
@@ -57,8 +58,18 @@ List<ContextMenuButtonItem> getTypesetContextMenus({
     return const <ContextMenuButtonItem>[];
   }
 
-  final effectiveActions =
-      actions == null || actions.isEmpty ? TypesetFormatAction.values : actions;
+  // Code content is literal, so a backtick can't be escaped inside it.
+  final hasBacktick = selectionText.contains(TypesetReserved.monospaceChar);
+  // Only code can start or end inside a word; other markers would show as is.
+  final insideWord = typesetWordBefore(value.text, value.selection.start) ||
+      typesetWordAfter(value.text, value.selection.end);
+  final effectiveActions = (actions == null || actions.isEmpty
+          ? TypesetFormatAction.values
+          : actions)
+      .where(
+    (action) =>
+        action == TypesetFormatAction.monospace ? !hasBacktick : !insideWord,
+  );
 
   return effectiveActions
       .map(
@@ -90,7 +101,10 @@ TextEditingValue _applyFormatAction(
   if (!_hasUsableSelection(value)) return value;
 
   final selectedText = value.selection.textInside(value.text);
-  final escapedText = _escapeReservedCharacters(selectedText);
+  // Backslashes are literal inside code, so escaping there would show them.
+  final escapedText = action == TypesetFormatAction.monospace
+      ? selectedText
+      : _escapeOutsideUrls(selectedText);
   final replacement = '${action.delimiter}$escapedText${action.delimiter}';
   final newText = value.text.replaceRange(
     value.selection.start,
@@ -113,6 +127,16 @@ bool _hasUsableSelection(TextEditingValue value) {
       selection.start >= 0 &&
       selection.end <= value.text.length;
 }
+
+// The parser keeps markers inside a URL as part of the link; an escape would
+// cut the link short.
+final RegExp _url = RegExp(r'(?:https?://|www\.)\S+', caseSensitive: false);
+
+String _escapeOutsideUrls(String text) => text.splitMapJoin(
+      _url,
+      onMatch: (match) => match[0]!,
+      onNonMatch: _escapeReservedCharacters,
+    );
 
 String _escapeReservedCharacters(String text) {
   final buffer = StringBuffer();

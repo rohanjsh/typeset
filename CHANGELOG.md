@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented in this file.
 
+## 3.0.0
+
+First stable 3.x release: a rewrite of the parser and configuration API. **Upgrading from 2.x?** Follow the [Migration Guide](MIGRATION.md).
+
+### Breaking changes since 2.3.0
+
+- Underline is `__text__` (was `#text#`) and the escape character is `\` (was `¦`).
+- `§text|url§` links and `text<24>` font sizes are removed. Raw URLs are linked automatically.
+- Style and link parameters of `TypeSet` and `TypeSetEditingController` moved into `TypeSetConfig`.
+- `StyleTypeEnum` is replaced by `TypesetFormatAction`; `TypesetReserved` is no longer exported.
+- The `url_launcher` dependency is removed: handle taps with `linkRecognizerBuilder`.
+- `*`, `_`, `__` and `~` no longer format inside a word: `snake_case_name` and `2*3*4` are shown as typed. Chinese, Japanese, Korean, Thai, Lao, Khmer and Myanmar text is exempt. This also differs from the 3.0.0 betas.
+- Requires Flutter 3.22 / Dart 3.4.
+
+### Fixed since 3.0.0-beta.4
+
+- The Monospace menu action no longer inserts backslashes that show up in the code, and is hidden when the selection contains a backtick.
+- Formatting a selection that contains a URL no longer breaks the link.
+- The context menu offers only Monospace for part of a word.
+
 ## 3.0.0-beta.4
 
 ### Changed
